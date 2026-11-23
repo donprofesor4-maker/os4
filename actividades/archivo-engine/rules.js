@@ -27,6 +27,23 @@ const space=[
 ];
 const levelNames=['Recibir y guardar','Cuatro destinos','Dentro de una carpeta','Archivos por materia','Rutas de tres pasos','Nombres que explican','Conservar los originales','Rescate de archivos','Crea la carpeta','Organiza un proyecto'];
 const spaceNames=['Primer contacto','Carga de la estación','Atlas del universo','Departamentos a bordo','Exploración profunda','Identifica los registros','Dos versiones','Rescate en órbita','Misión Europa','La gran expedición'];
+central.push([
+ ['captura01.png','Documentos/Museo digital/Animales/Imágenes','Jaguar - portada.png'],
+ ['informe.txt','Documentos/Museo digital/Animales/Reportes','Jaguar - informe final.txt'],
+ ['Volcán.png','Documentos/Museo digital/Geografía/Imágenes','Volcán - versión nueva.png'],
+ ['audio02.mp3','Documentos/Museo digital/Animales/Audio','Jaguar - narración.mp3'],
+ ['ensayo.mp4','Documentos/Museo digital/Presentación/Videos','Recorrido final.mp4','Descargas'],
+ ['resumen.txt','Documentos/Museo digital/Geografía/Reportes','Resumen revisado.txt','Documentos/Borradores']
+]);
+space.push([
+ ['captura01.png','Documentos/Expedición Orión/Europa/Imágenes','Europa - superficie.png'],
+ ['informe.txt','Documentos/Expedición Orión/Europa/Reportes','Europa - informe final.txt'],
+ ['Marte.png','Documentos/Expedición Orión/Marte/Imágenes','Marte - versión nueva.png'],
+ ['señal02.mp3','Documentos/Expedición Orión/Europa/Audio','Europa - señal limpia.mp3'],
+ ['ensayo.mp4','Documentos/Expedición Orión/Aterrizaje/Videos','Descenso final.mp4','Descargas'],
+ ['resumen.txt','Documentos/Expedición Orión/Marte/Reportes','Resumen revisado.txt','Documentos/Borradores']
+]);
+levelNames.push('Reto hacker · Museo digital');spaceNames.push('Reto hacker · Expedición Orión');
 function normalize(s){return String(s).normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('es')}
 function build(theme,index){
  const source=theme==='space'?space:central, tasks=source[index].map(([file,path,name,from])=>({file,path,name:name||file,from:from||null}));
@@ -34,6 +51,12 @@ function build(theme,index){
  const addPath=path=>{const parts=path.split('/');for(let i=1;i<=parts.length;i++)folders.add(parts.slice(0,i).join('/'))};
  tasks.forEach(t=>{if(index<8)addPath(t.path);if(t.from){addPath(t.from);files.push({name:t.file,path:t.from})}if(index===6)files.push({name:t.file,path:t.path})});
  if(index>=2&&index<8){['Imágenes/Animales','Imágenes/Paisajes','Documentos/Proyectos'].forEach(addPath)}
+ if(index===10){
+  const duplicate=tasks[2];addPath(duplicate.path);files.push({name:duplicate.file,path:duplicate.path});
+  addPath('Documentos/Borradores');addPath('Documentos/Proyecto anterior/Reportes');
+  addPath(tasks[0].path.split('/').slice(0,2).join('/')+'/Borradores');
+  files.push({name:tasks[1].file,path:'Descargas'},{name:'informe final.txt',path:'Documentos/Borradores'});
+ }
  return {tasks,folders:[...folders],files};
 }
 function validate(task,path,name,files){
