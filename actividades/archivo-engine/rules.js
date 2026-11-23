@@ -1,27 +1,27 @@
 (function(root){
 'use strict';
-const roots=['Imágenes','Documentos','Audio','Videos'];
+const roots=['Escritorio','Descargas','Documentos','Imágenes','Música','Videos'];
 const central=[
- [['Jaguar.png','Imágenes'],['Cuento.txt','Documentos'],['Bosque.mp3','Audio']],
+ [['Jaguar.png','Imágenes'],['Cuento.txt','Documentos'],['Bosque.mp3','Música']],
  [['Recreo.mp4','Videos'],['Mapa.png','Imágenes'],['Aviso.txt','Documentos']],
  [['Tortuga.png','Imágenes/Animales'],['Montaña.png','Imágenes/Paisajes'],['Delfín.png','Imágenes/Animales']],
  [['Plantas.txt','Documentos/Ciencias'],['Leyenda.txt','Documentos/Español'],['Fracciones.txt','Documentos/Matemáticas']],
  [['Semillas.txt','Documentos/Ciencias/Plantas'],['Jaguar.txt','Documentos/Ciencias/Animales'],['Girasol.png','Imágenes/Plantas']],
  [['archivo01.png','Imágenes/Animales','Jaguar del bosque.png'],['archivo02.txt','Documentos/Ciencias','Reporte de plantas.txt'],['archivo03.mp4','Videos','Experimento.mp4']],
- [['Volcán.png','Imágenes/Paisajes','Volcán nuevo.png'],['Cuento.txt','Documentos/Español','Cuento nuevo.txt'],['Canto.mp3','Audio','Canto nuevo.mp3']],
- [['Tortuga.png','Imágenes/Animales',null,'Documentos'],['Experimento.mp4','Videos',null,'Audio'],['Leyenda.txt','Documentos/Español',null,'Imágenes']],
+ [['Volcán.png','Imágenes/Paisajes','Volcán nuevo.png'],['Cuento.txt','Documentos/Español','Cuento nuevo.txt'],['Canto.mp3','Música','Canto nuevo.mp3']],
+ [['Tortuga.png','Imágenes/Animales',null,'Documentos'],['Experimento.mp4','Videos',null,'Música'],['Leyenda.txt','Documentos/Español',null,'Imágenes']],
  [['Portada.png','Documentos/Museo'],['Guion.txt','Documentos/Museo'],['Recorrido.mp4','Documentos/Museo']],
  [['Portada.png','Documentos/Feria/Imágenes'],['Invitación.txt','Documentos/Feria/Textos'],['Presentación.mp4','Documentos/Feria/Videos']]
 ];
 const space=[
- [['Luna.png','Imágenes'],['Bitácora.txt','Documentos'],['Señal.mp3','Audio']],
+ [['Luna.png','Imágenes'],['Bitácora.txt','Documentos'],['Señal.mp3','Música']],
  [['Despegue.mp4','Videos'],['Marte.png','Imágenes'],['Tripulación.txt','Documentos']],
  [['Marte.png','Imágenes/Planetas'],['Andrómeda.png','Imágenes/Galaxias'],['Venus.png','Imágenes/Planetas']],
  [['Motor.txt','Documentos/Ingeniería'],['Gravedad.txt','Documentos/Ciencia'],['Rumbo.txt','Documentos/Navegación']],
  [['Órbita.txt','Documentos/Ciencia/Planetas'],['Hielo.txt','Documentos/Ciencia/Lunas'],['Europa.png','Imágenes/Lunas']],
- [['captura01.png','Imágenes/Planetas','Superficie de Marte.png'],['informe02.txt','Documentos/Ingeniería','Reporte del motor.txt'],['registro03.mp3','Audio','Señal de Europa.mp3']],
- [['Marte.png','Imágenes/Planetas','Marte nuevo.png'],['Rumbo.txt','Documentos/Navegación','Rumbo nuevo.txt'],['Señal.mp3','Audio','Señal nueva.mp3']],
- [['Saturno.png','Imágenes/Planetas',null,'Documentos'],['Aterrizaje.mp4','Videos',null,'Audio'],['Motor.txt','Documentos/Ingeniería',null,'Imágenes']],
+ [['captura01.png','Imágenes/Planetas','Superficie de Marte.png'],['informe02.txt','Documentos/Ingeniería','Reporte del motor.txt'],['registro03.mp3','Música','Señal de Europa.mp3']],
+ [['Marte.png','Imágenes/Planetas','Marte nuevo.png'],['Rumbo.txt','Documentos/Navegación','Rumbo nuevo.txt'],['Señal.mp3','Música','Señal nueva.mp3']],
+ [['Saturno.png','Imágenes/Planetas',null,'Documentos'],['Aterrizaje.mp4','Videos',null,'Música'],['Motor.txt','Documentos/Ingeniería',null,'Imágenes']],
  [['Mapa.png','Documentos/Misión Europa'],['Bitácora.txt','Documentos/Misión Europa'],['Llegada.mp4','Documentos/Misión Europa']],
  [['Superficie.png','Documentos/Expedición/Imágenes'],['Hallazgos.txt','Documentos/Expedición/Reportes'],['Descenso.mp4','Documentos/Expedición/Videos']]
 ];
