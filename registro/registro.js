@@ -4,6 +4,34 @@ const PREFIX='donprofesor.os4.registro.v1:',ACTIVITY=document.body.dataset.theme
 let internalNavigation=false;
 let person=null,busy=false,timer,onlineRegistration=false,dirty=false,registrationPromise=null;
 const parse=(s,f)=>{try{return JSON.parse(s)??f}catch{return f}},normal=s=>s.normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('es');
+const activeKey=PREFIX+'active';
+function profileId(name){return encodeURIComponent(normal(name))}
+function storedIdentity(id){
+ if(typeof id!=='string'||!id)return null;
+ try{
+  const saved=parse(localStorage.getItem(PREFIX+id+':identity'),null);
+  return saved&&typeof saved.name==='string'&&profileId(saved.name)===id?saved:null;
+ }catch{return null}
+}
+function remember(profile){
+ const id=profileId(profile.name);
+ try{localStorage.setItem(activeKey,id)}catch{}
+ try{sessionStorage.setItem(activeKey,id)}catch{}
+}
+function previousProfile(){
+ let tab=null;
+ try{tab=sessionStorage.getItem(activeKey)}catch{}
+ // Older open tabs stored the full identity. Keep only its local identifier.
+ const legacy=parse(tab,null);
+ if(legacy&&typeof legacy.name==='string'){
+  const saved=storedIdentity(profileId(legacy.name));
+  if(saved){remember(saved);return saved}
+  try{sessionStorage.removeItem(activeKey)}catch{}
+ }
+ const pinned=storedIdentity(tab);
+ if(pinned)return pinned;
+ try{return storedIdentity(localStorage.getItem(activeKey))}catch{return null}
+}
 function scope(){return PREFIX+encodeURIComponent(normal(person.name))+':'}
 function read(key,fallback){try{return parse(localStorage.getItem(scope()+key),fallback)}catch{return fallback}}
 function write(key,value){try{localStorage.setItem(scope()+key,JSON.stringify(value));return true}catch{return false}}
@@ -14,16 +42,26 @@ const boot=new Promise(resolve=>{root.addEventListener('DOMContentLoaded',()=>{
  const badge=document.createElement('aside');badge.id='os4-alumno';badge.hidden=true;const name=document.createElement('strong');name.id='os4-persona';const change=document.createElement('button');change.textContent='Cambiar alumno';change.onclick=()=>{document.getElementById('os4-nombre').value='';d.showModal()};const sync=document.createElement('span');sync.id='os4-sync';sync.setAttribute('role','status');sync.setAttribute('aria-live','polite');badge.append(name,change,sync);document.body.append(badge);
  d.querySelector('form').onsubmit=async e=>{e.preventDefault();const input=document.getElementById('os4-nombre');const entered=input.value.trim().replace(/\s+/g,' ');if(entered.length<2)return;
   if(busy){document.getElementById('os4-error').textContent='Espera a que termine el envío antes de cambiar de alumno.';return}
-  onlineRegistration=false;registrationPromise=null;person={name:entered};const saved=read('identity',null);if(saved&&saved.name===entered)person=saved;
-  try{sessionStorage.setItem(PREFIX+'active',JSON.stringify(person))}catch{}
-  badge.hidden=false;name.textContent=entered;d.close();status('Preparando registro…');
-  root.dispatchEvent(new Event('os4:identity'));resolve();register().then(flush).catch(()=>status('Sin conexión: avance pendiente en esta computadora.'));
+  activate(storedIdentity(profileId(entered))||{name:entered},true);
  };
- let active=null;try{active=parse(sessionStorage.getItem(PREFIX+'active'),null)}catch{}
- if(ACTIVITY!=='desktop'&&active&&typeof active.name==='string'){person=active;badge.hidden=false;name.textContent=person.name;resolve();register().then(flush).catch(()=>status('Sin conexión: avance pendiente en esta computadora.'))}else d.showModal();
+ function activate(profile,manual){
+  clearTimeout(timer);
+  person=profile;
+  registrationPromise=null;
+  onlineRegistration=false;
+  dirty=Object.keys(read('queue',{})).length>0;
+  if(manual){write('identity',profile);remember(profile)}
+  else {try{sessionStorage.setItem(activeKey,profileId(profile.name))}catch{}}
+  badge.hidden=false;name.textContent=profile.name;
+  if(d.open)d.close();
+  status('Preparando registro…');
+  root.dispatchEvent(new Event('os4:identity'));resolve();flush();
+ }
+ const saved=previousProfile();
+ if(saved)activate(saved,false);else d.showModal();
  });});
 async function request(data){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);try{const response=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'os4',...data}),signal:controller.signal,redirect:'follow'});if(!response.ok)throw Error('Sin confirmación');const result=await response.json();if(!result.ok)throw Error(result.error||'Sin confirmación');return result}finally{clearTimeout(timeout)}}
-async function register(){if(!person)return;if(person.session&&person.token){onlineRegistration=true;return}if(registrationPromise)return registrationPromise;const candidate=person;registrationPromise=(async()=>{const data=await request({action:'os4_register',name:candidate.name});if(person!==candidate)return;Object.assign(person,{session:data.session,token:data.token});write('identity',person);try{sessionStorage.setItem(PREFIX+'active',JSON.stringify(person))}catch{};onlineRegistration=true})();try{return await registrationPromise}finally{registrationPromise=null}}
+async function register(){if(!person)return;if(person.session&&person.token){onlineRegistration=true;return}if(registrationPromise)return registrationPromise;const candidate=person;registrationPromise=(async()=>{const data=await request({action:'os4_register',name:candidate.name});if(person!==candidate)return;Object.assign(person,{session:data.session,token:data.token});write('identity',person);onlineRegistration=true})();try{return await registrationPromise}finally{registrationPromise=null}}
 
 function checkpoint(activity,snapshot){if(!person)return;const local=write('state:'+activity,snapshot);const credits=read('credits:'+activity,[]);if(activity==='desktop'){for(let i=1;i<=snapshot.stage;i++)if(!credits.includes(i))credits.push(i);write('credits:'+activity,credits)}const queue=read('queue',{});const seq=read('seq:'+activity,0)+1;write('seq:'+activity,seq);queue[activity]={id:crypto.randomUUID(),seq,activity,snapshot,credits};if(!write('queue',queue)||!local){status('No se pudo guardar aquí. Mantén abierta la página y pide ayuda.');return}dirty=true;status('Guardando avance…');clearTimeout(timer);timer=setTimeout(flush,700)}
 function credit(activity,n){if(!person)return;const credits=read('credits:'+activity,[]);if(!credits.includes(n)){credits.push(n);write('credits:'+activity,credits)}const snapshot=read('state:'+activity,null);if(snapshot)checkpoint(activity,snapshot)}

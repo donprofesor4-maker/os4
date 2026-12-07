@@ -20,7 +20,7 @@ Botón directo en ambos juegos, disponible sin completar los niveles anteriores.
 
 ## Registro automático de cuarto
 
-Al entrar aparece «Bienvenido a OS4» y solo se solicita nombre y apellido. Se mantiene el escritorio, las veinte misiones del proyecto y los dos juegos de archivos. Las partidas locales se separan por nombre; el avance anterior sin identificación no se asigna a ningún alumno. «Cambiar alumno» abre nuevamente el ingreso.
+En la primera visita, o si se borraron los datos del sitio, aparece «Bienvenido a OS4» y solo se solicita nombre y apellido. Se mantiene el escritorio, las veinte misiones del proyecto y los dos juegos de archivos. Las partidas locales se separan por nombre; el avance anterior sin identificación no se asigna a ningún alumno. El navegador recuerda el perfil local al cerrar y volver a abrir OS4. «Cambiar alumno» abre nuevamente el ingreso. Cada perfil conserva sus avances y envíos pendientes.
 
 Cada avance se conserva localmente y se envía de manera automática al servicio de expedientes ya existente. La conexión muestra confirmación únicamente tras respuesta del servidor. Si falla, el último estado por actividad queda pendiente y se reintenta; los envíos repetidos y los antiguos no duplican encargos ni reemplazan estados más recientes. La misma computadora recupera la partida al escribir el mismo nombre. Los registros de distintas computadoras se reúnen por nombre en el resumen del profesor; no se permite consultar expedientes ajenos ni recuperar datos de la nube solo por conocer un nombre. Pedir nombres completos para distinguir homónimos.
 
